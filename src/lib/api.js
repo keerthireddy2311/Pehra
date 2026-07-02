@@ -35,3 +35,10 @@ export function fetchMe(token) {
     headers: { Authorization: `Bearer ${token}` },
   });
 }
+
+export function scanUrl(url) {
+  return request("/scanner/scan", {
+    method: "POST",
+    body: JSON.stringify({ url }),
+  });
+}

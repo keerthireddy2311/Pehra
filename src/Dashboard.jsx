@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { MessageCircle, Shield, Lock, AlertTriangle, TrendingUp, FileText, ArrowUpRight } from "lucide-react";
 import { useAuth } from "./context/AuthContext";
+import SiteScanner from "./components/SiteScanner";
 
 const featureDeck = [
   {
@@ -51,6 +52,7 @@ const featureDeck = [
 export default function Dashboard() {
   const { user, signOut } = useAuth();
   const [selectedFeature, setSelectedFeature] = useState(featureDeck[0]);
+  const [activeView, setActiveView] = useState(null);
   const canvasRef = useRef(null);
   const detailsRef = useRef(null);
   const animRef = useRef(null);
@@ -266,7 +268,13 @@ export default function Dashboard() {
         </button>
       </motion.header>
 
-      <main className="pt-32 px-6 pb-16 relative z-10">
+      {activeView === "scanner" && (
+        <main className="pt-24 px-6 pb-16 relative z-10 min-h-screen overflow-y-auto">
+          <SiteScanner onBack={() => setActiveView(null)} />
+        </main>
+      )}
+
+      {!activeView && <main className="pt-32 px-6 pb-16 relative z-10">
         <div className="max-w-5xl mx-auto text-center">
           <p className="text-[10px] font-semibold uppercase tracking-[0.5em] text-white/40 mb-4">Welcome back{user?.email ? `, ${user.email}` : ""}</p>
           <h1 className="text-[clamp(4rem,12vw,9rem)] font-black uppercase tracking-[-0.05em] text-white leading-[0.85]">
@@ -366,7 +374,11 @@ export default function Dashboard() {
                     </ul>
 
                     <button
-                      onClick={() => signOut()}
+                      onClick={() => {
+                        if (selectedFeature.title === "Site Scanner") {
+                          setActiveView("scanner");
+                        }
+                      }}
                       className="mt-6 inline-flex items-center gap-2 rounded-full bg-violet-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-violet-500"
                     >
                       Explore feature <ArrowUpRight size={14} />
@@ -415,7 +427,7 @@ export default function Dashboard() {
           <MessageCircle size={18} />
           Help chat
         </a>
-      </main>
+      </main>}
     </div>
   );
 }
