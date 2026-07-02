@@ -5,6 +5,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { randomUUID } from "crypto";
 import { connectDb, createUser, findUserByEmail, findUserById } from "./db.js";
+import { scanWebsite } from "./scanner.js";
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -117,6 +118,8 @@ app.get("/api/auth/me", authMiddleware, (req, res) => {
 app.get("/api/health", (_req, res) => {
   res.json({ ok: true, database: "mongodb" });
 });
+
+app.post("/api/scanner/scan", scanWebsite);
 
 async function start() {
   try {
