@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Search, Shield, AlertTriangle, CheckCircle2, Loader2 } from "lucide-react";
 import ModalShell from "./ModalShell";
+import { scanUrl } from "../lib/api";
 
 function normalizeUrl(value) {
   const trimmed = value.trim();
@@ -53,9 +54,26 @@ export default function UrlScannerModal({ onClose }) {
     }
 
     setStatus("scanning");
-    await new Promise((r) => setTimeout(r, 1800));
-    setResult(mockScan(parsed));
-    setStatus("done");
+    try {
+      const data = await scanUrl(url.trim());
+      setResult({
+        host: data.hostname,
+        score: data.score,
+        ssl: data.ssl?.valid || false,
+        threats: data.vulnerabilities?.length || 0,
+        checks: [
+          { label: "SSL certificate", ok: data.ssl?.valid || false },
+          { label: "Security headers", ok: data.summary?.high === 0 },
+          { label: "HTTPS redirect", ok: data.httpsRedirect?.redirects || false },
+          { label: "Cookie security", ok: data.cookies?.every(c => c.severity === "pass" || c.severity === "info") || false },
+          { label: "DNS records (SPF/DMARC)", ok: data.dns?.every(d => d.present) || false },
+        ],
+      });
+      setStatus("done");
+    } catch (err) {
+      setError(err.message || "Scan failed. Please try again.");
+      setStatus("idle");
+    }
   };
 
   return (
